@@ -1,0 +1,10 @@
+[package]
+name = "gravity"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = "0.4.41"
+glam = { version = "0.30.5", default-features = false, features = ["libm"] }
+num-complex = "0.4.6"
+sdl2 = "0.38.0"
