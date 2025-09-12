@@ -23,13 +23,17 @@ impl RGB24PixelCanvas {
         }
     }
 
-    pub fn set_at(&mut self, x: u32, y: u32, color: Color) {
+    pub fn set_at(&mut self, x: u32, y: u32, color: Color) -> Result<(), CanvasError> {
         let offset = ((y * self.width + x) * 3) as usize;
 
         if let Some(buf) = self.data.get_mut(offset..offset + 3) {
             buf[0] = color.r;
             buf[1] = color.g;
             buf[2] = color.b;
+
+            return Ok(());
+        } else {
+            return Err(CanvasError::OutOfCanvas);
         }
     }
 

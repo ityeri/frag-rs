@@ -1,6 +1,9 @@
+mod canvas;
+mod chunk;
 mod clock;
 mod pixel_canvas;
 mod scroll;
+use crate::canvas::ValueCanvas;
 use crate::clock::Clock;
 use crate::clock::current_time_seconds;
 use crate::pixel_canvas::RGB24PixelCanvas;
@@ -17,9 +20,8 @@ fn main() {
     let mut screen_width: u32 = 500;
     let mut screen_height: u32 = 500;
 
-    // TODOTODOOtODtoDOToDOTOTODO
-    let mut rendering_width = screen_width / 2;
-    let mut rendering_height = screen_height / 2;
+    let mut rendering_width = screen_width;
+    let mut rendering_height = screen_height;
 
     let fps = 60 as f32;
     let mut clock = Clock::new(1.0 / fps);
@@ -55,15 +57,18 @@ fn main() {
                         screen_width = width as u32;
                         screen_height = height as u32;
 
+                        rendering_width = screen_width;
+                        rendering_height = screen_height;
+
                         render_texture = texture_creator
                             .create_texture_streaming(
                                 PixelFormatEnum::RGB24,
-                                screen_width,
-                                screen_height,
+                                rendering_width,
+                                rendering_height,
                             )
                             .map_err(|e| e.to_string())
                             .unwrap();
-                        render_canvas = RGB24PixelCanvas::new(screen_width, screen_height);
+                        render_canvas = RGB24PixelCanvas::new(rendering_width, rendering_height);
                     }
                     _ => {}
                 },
@@ -76,50 +81,34 @@ fn main() {
         adaptor.update(clock.last_dt, &event_pump);
 
         let start_time = current_time_seconds();
-        {
-            let camera = adaptor.get_camera();
 
-            for y in 0..screen_height {
-                for x in 0..screen_width {
-                    let world_pos = camera.unproject(Vec2::new(x as f32, y as f32));
+        let render_data_array =
+            ValueCanvas::new(rendering_width, rendering_height, 8, 1, |x, y| {
+                let world_pos = adaptor.get_camera().project(Vec2::new(x as f32, y as f32));
+                return Color::BLACK;
 
-                    /*
-                    if world_pos.length() < 1.0 {
-                        render_canvas.set_at(x, y, Color::WHITE);
-                    } else {
-                        render_canvas.set_at(x, y, Color::BLACK);
-                    }
-                    */
-
-                    let c = Complex::new(world_pos.x, world_pos.y);
-                    let mut z = Complex::new(0f32, 0f32);
-                    let mut loops = 0;
-                    let mut is_diverge = false;
-
-                    loop {
-                        z = z * z + c;
-                        loops += 1;
-
-                        if 10 <= loops {
-                            break;
-                        }
-                        if 2.0 < z.norm() {
-                            is_diverge = true;
-                            break;
-                        }
-                    }
-
-                    if is_diverge {
-                        render_canvas.set_at(x, y, Color::WHITE);
-                    } else {
-                        render_canvas.set_at(x, y, Color::BLACK);
-                    }
+                /*
+                if world_pos.length() < 2.0 {
+                    return Color::BLACK;
+                } else {
+                    return Color::WHITE;
                 }
-            }
-        }
+                */
+            });
 
         let end_time = current_time_seconds();
-        let draw_time = end_time - start_time;
+        let elapsed_time = end_time - start_time;
+
+        println!("{}", elapsed_time);
+
+        for y in 0..rendering_height {
+            for x in 0..rendering_width {
+                let color = render_data_array.get_at(x, y);
+                render_canvas
+                    .set_at(x, y, Color::RGB(color.r, color.g, color.b))
+                    .unwrap();
+            }
+        }
 
         render_canvas.apply_to_texture(&mut render_texture).unwrap();
 
@@ -135,3 +124,46 @@ fn main() {
         clock.tick(fps);
     }
 }
+
+/*
+    {
+        let camera = adaptor.get_camera();
+
+        for y in 0..screen_height {
+            for x in 0..screen_width {
+                let world_pos = camera.unproject(Vec2::new(x as f32, y as f32));
+
+                /*
+                if world_pos.length() < 1.0 {
+                    render_canvas.set_at(x, y, Color::WHITE);
+                } else {
+                    render_canvas.set_at(x, y, Color::BLACK);
+                }
+                */
+
+                let c = Complex::new(world_pos.x, world_pos.y);
+                let mut z = Complex::new(0f32, 0f32);
+                let mut loops = 0;
+                let mut is_diverge = false;
+
+                loop {
+                    z = z * z + c;
+                    loops += 1;
+
+                    if 100 <= loops {
+                        break;
+                    }
+                    if 2.0 < z.norm() {
+                        is_diverge = true;
+                        break;
+                    }
+                }
+
+                if is_diverge {
+                } else {
+                    render_canvas.set_at(x, y, Color::BLACK);
+                }
+            }
+        }
+    }
+*/
