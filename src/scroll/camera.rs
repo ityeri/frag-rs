@@ -34,7 +34,7 @@ impl Camera {
     }
 
     pub fn unproject(&self, v: Vec2) -> Vec2 {
-        let mut center_adjusted_pos = (v - self.screen_center);
+        let mut center_adjusted_pos = v - self.screen_center;
         center_adjusted_pos.y *= -1.0;
 
         center_adjusted_pos / self.screen_radius / self.zoom + self.position

@@ -9,7 +9,6 @@ use crate::clock::current_time_seconds;
 use crate::pixel_canvas::RGB24PixelCanvas;
 use crate::scroll::ScrollApplicationAdaptor;
 use glam::Vec2;
-use num_complex::Complex;
 use sdl2::event::{Event, WindowEvent};
 use sdl2::pixels::Color;
 use sdl2::pixels::PixelFormatEnum;
@@ -23,7 +22,7 @@ fn main() {
     let mut rendering_width = screen_width;
     let mut rendering_height = screen_height;
 
-    let fps = 60 as f32;
+    let fps = 60_f32;
     let mut clock = Clock::new(1.0 / fps);
     let mut adaptor = ScrollApplicationAdaptor::new((screen_width, screen_height));
 
@@ -52,25 +51,22 @@ fn main() {
         for event in event_pump.poll_iter() {
             match event {
                 Event::Quit { .. } => break 'running,
-                Event::Window { win_event, .. } => match win_event {
-                    WindowEvent::Resized(width, height) => {
-                        screen_width = width as u32;
-                        screen_height = height as u32;
+                Event::Window { win_event, .. } => if let WindowEvent::Resized(width, height) = win_event {
+                    screen_width = width as u32;
+                    screen_height = height as u32;
 
-                        rendering_width = screen_width;
-                        rendering_height = screen_height;
+                    rendering_width = screen_width;
+                    rendering_height = screen_height;
 
-                        render_texture = texture_creator
-                            .create_texture_streaming(
-                                PixelFormatEnum::RGB24,
-                                rendering_width,
-                                rendering_height,
-                            )
-                            .map_err(|e| e.to_string())
-                            .unwrap();
-                        render_canvas = RGB24PixelCanvas::new(rendering_width, rendering_height);
-                    }
-                    _ => {}
+                    render_texture = texture_creator
+                        .create_texture_streaming(
+                            PixelFormatEnum::RGB24,
+                            rendering_width,
+                            rendering_height,
+                        )
+                        .map_err(|e| e.to_string())
+                        .unwrap();
+                    render_canvas = RGB24PixelCanvas::new(rendering_width, rendering_height);
                 },
                 _ => {}
             }
@@ -85,7 +81,7 @@ fn main() {
         let render_data_array =
             ValueCanvas::new(rendering_width, rendering_height, 8, 1, |(x, y)| {
                 let world_pos = adaptor.get_camera().project(Vec2::new(x as f32, y as f32));
-                return Color::BLACK;
+                Color::BLACK
 
                 /*
                 if world_pos.length() < 2.0 {

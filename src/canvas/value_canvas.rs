@@ -75,8 +75,8 @@ impl<T: Send> ValueCanvas<T> {
         let relative_x = x - chunk_x_pixel;
         let relative_y = y - chunk_y_pixel;
 
-        return &self
+        self
             .get_chunk_at(chunk_x, chunk_y)
-            .get_at(relative_x, relative_y);
+            .get_at(relative_x, relative_y)
     }
 }

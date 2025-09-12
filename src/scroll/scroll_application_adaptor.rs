@@ -61,24 +61,18 @@ impl ScrollApplicationAdaptor {
             Event::MouseMotion { xrel, yrel, .. } => {
                 self.mouse_rel = IVec2::new(*xrel, *yrel);
             }
-            Event::MouseWheel {
-                x, y, direction, ..
-            } => {
+            Event::MouseWheel { y, .. } => {
                 self.goal_zoom *= 1f32 + (*y as f32) * self.wheel_sensitivity;
             }
-            Event::Window { win_event, .. } => match win_event {
-                WindowEvent::Resized(width, height) => {
-                    self.camera.screen_center =
-                        Vec2::new(*width as f32 / 2.0, *height as f32 / 2.0);
+            Event::Window { win_event, .. } => if let WindowEvent::Resized(width, height) = win_event {
+                self.camera.screen_center =
+                    Vec2::new(*width as f32 / 2.0, *height as f32 / 2.0);
 
-                    self.camera.screen_radius = if *width < *height {
-                        *width as f32 / 2.0
-                    } else {
-                        *height as f32 / 2.0
-                    }
+                self.camera.screen_radius = if *width < *height {
+                    *width as f32 / 2.0
+                } else {
+                    *height as f32 / 2.0
                 }
-
-                _ => {}
             },
 
             _ => {}
