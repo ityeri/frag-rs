@@ -83,7 +83,7 @@ fn main() {
         let start_time = current_time_seconds();
 
         let render_data_array =
-            ValueCanvas::new(rendering_width, rendering_height, 8, 1, |x, y| {
+            ValueCanvas::new(rendering_width, rendering_height, 8, 1, |(x, y)| {
                 let world_pos = adaptor.get_camera().project(Vec2::new(x as f32, y as f32));
                 return Color::BLACK;
 

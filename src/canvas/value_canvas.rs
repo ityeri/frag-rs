@@ -17,10 +17,10 @@ impl<T: Send> ValueCanvas<T> {
         height: u32,
         horizontal_chunks: u32,
         vertical_chunks: u32,
-        mut pixel_fn: F,
+        pixel_fn: F,
     ) -> Self
     where
-        F: FnMut(u32, u32) -> T,
+        F: Fn((u32, u32)) -> T + Send + Sync + Clone,
     {
         let chunk_width = width as f64 / horizontal_chunks as f64;
         let chunk_height = height as f64 / vertical_chunks as f64;
@@ -46,7 +46,7 @@ impl<T: Send> ValueCanvas<T> {
                         max_y - min_y,
                         (min_y..max_y)
                             .flat_map(|y| (min_x..max_x).map(move |x| (x, y)))
-                            .map(pixel_fn)
+                            .map(pixel_fn.clone())
                             .collect::<Vec<T>>(),
                     )
                 })
