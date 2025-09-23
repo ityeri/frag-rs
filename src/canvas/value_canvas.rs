@@ -20,7 +20,7 @@ impl<T: Send> ValueCanvas<T> {
         pixel_fn: F,
     ) -> Self
     where
-        F: Fn((u32, u32)) -> T + Send + Sync + Clone,
+        F: FnMut(u32, u32) -> T + Send + Sync + Copy,
     {
         let chunk_width = width as f64 / horizontal_chunks as f64;
         let chunk_height = height as f64 / vertical_chunks as f64;
@@ -46,7 +46,7 @@ impl<T: Send> ValueCanvas<T> {
                         max_y - min_y,
                         (min_y..max_y)
                             .flat_map(|y| (min_x..max_x).map(move |x| (x, y)))
-                            .map(pixel_fn.clone())
+                            .map(|(x, y)| pixel_fn.clone()(x, y))
                             .collect::<Vec<T>>(),
                     )
                 })
@@ -69,14 +69,14 @@ impl<T: Send> ValueCanvas<T> {
         let chunk_x = (x as f64 / self.average_chunk_width()) as u32;
         let chunk_y = (y as f64 / self.average_chunk_height()) as u32;
 
-        let chunk_x_pixel = (self.average_chunk_width() * chunk_x as f64) as u32;
-        let chunk_y_pixel = (self.average_chunk_height() * chunk_y as f64) as u32;
+        let chunk_x_pixel = (self.average_chunk_width() * chunk_x as f64).ceil() as u32;
+        let chunk_y_pixel = (self.average_chunk_height() * chunk_y as f64).ceil() as u32;
 
         let relative_x = x - chunk_x_pixel;
         let relative_y = y - chunk_y_pixel;
 
-        self
+        return &self
             .get_chunk_at(chunk_x, chunk_y)
-            .get_at(relative_x, relative_y)
+            .get_at(relative_x, relative_y);
     }
 }
